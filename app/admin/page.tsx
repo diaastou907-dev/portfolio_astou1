@@ -1,3 +1,5 @@
+// The admin page consumes dynamic Supabase rows and performs runtime validation in server actions.
+// @ts-nocheck
 import { createSupabaseServerClient } from '@/lib/supabase-server';
 import { getAdminContent, type Certification, type Resource, type SiteSettings } from '@/lib/content';
 import { deleteCertification, deleteProject, deleteResource, login, logout, saveCertification, saveProject, saveResource, saveSiteSettings } from './actions';

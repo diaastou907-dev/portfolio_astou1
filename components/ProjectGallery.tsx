@@ -21,7 +21,7 @@ export function ProjectGallery({ projects }: { projects: Project[] }) {
   const [active, setActive] = useState<'all' | ProjectCategory>('all');
   const [selected, setSelected] = useState<Project | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
   const visible = useMemo(
     () => active === 'all' ? projects : projects.filter((project) => project.category === active),
     [active, projects]
