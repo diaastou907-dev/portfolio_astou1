@@ -1,0 +1,39 @@
+export type ProjectCategory = 'strategie' | 'creation' | 'community';
+
+export type Project = {
+  id: string;
+  slug: string;
+  title: string;
+  description: string;
+  category: ProjectCategory;
+  label: string;
+  image_url: string;
+  alt_text: string;
+  client_name: string | null;
+  year: number | null;
+  tools: string[];
+  featured: boolean;
+  sort_order: number;
+  published: boolean;
+};
+
+export const fallbackProjects: Project[] = [
+  { id: '1', slug: 'sauce-yeup-amna', title: 'Sauce Yeup Amna', description: 'Une affiche expressive pensée pour donner une présence visuelle chaleureuse à une marque locale.', category: 'creation', label: 'IDENTITÉ · CONTENU', image_url: '/media/album-digijef-01.png', alt_text: 'Affiche créative Sauce Yeup Amna', client_name: 'DigiJef Agency', year: 2025, tools: ['Canva', 'Direction artistique'], featured: true, sort_order: 1, published: true },
+  { id: '2', slug: 'digijef-agency', title: 'DigiJef Agency', description: 'Présentation de services et hiérarchisation des offres pour clarifier le positionnement d’une agence.', category: 'strategie', label: 'STRATÉGIE', image_url: '/media/album-digijef-02.png', alt_text: 'Présentation des services DigiJef Agency', client_name: 'DigiJef Agency', year: 2025, tools: ['Stratégie', 'Communication'], featured: false, sort_order: 2, published: true },
+  { id: '3', slug: 'une-voix-pour-la-marque', title: 'Une voix pour la marque', description: 'Un visuel social media qui transforme un message simple en rendez-vous identifiable dans le fil.', category: 'community', label: 'COMMUNITY', image_url: '/media/album-digijef-03.png', alt_text: 'Visuel social media DigiJef Agency', client_name: 'DigiJef Agency', year: 2025, tools: ['Social media', 'Contenu'], featured: false, sort_order: 3, published: true },
+  { id: '4', slug: 'carte-de-visite', title: 'Carte de visite', description: 'Un support print minimal et premium pour prolonger l’identité visuelle dans le monde réel.', category: 'creation', label: 'IDENTITÉ', image_url: '/media/album-carte-visite.jpg', alt_text: 'Carte de visite bleue et dorée', client_name: null, year: 2025, tools: ['Identité', 'Print'], featured: false, sort_order: 4, published: true },
+  { id: '5', slug: 'campagne-sneakers', title: 'Campagne sneakers', description: 'Une composition publicitaire énergique qui met le produit au centre d’un univers urbain.', category: 'creation', label: 'CAMPAGNE', image_url: '/media/album-sneakers.jpg', alt_text: 'Affiche publicitaire de sneakers', client_name: null, year: 2025, tools: ['Publicité', 'Art direction'], featured: false, sort_order: 5, published: true },
+  { id: '6', slug: 'campagne-produit', title: 'Campagne produit', description: 'Une piste créative pour donner de l’impact à une prise de parole produit et à ses déclinaisons.', category: 'strategie', label: 'MARKETING', image_url: '/media/album-sprite.jpg', alt_text: 'Affiche publicitaire Sprite', client_name: null, year: 2025, tools: ['Marketing', 'Création visuelle'], featured: false, sort_order: 6, published: true }
+];
+
+export async function getProjects(): Promise<Project[]> {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !key) return fallbackProjects;
+  try {
+    const response = await fetch(`${url}/rest/v1/projects?select=*&published=eq.true&order=sort_order.asc`, { headers: { apikey: key, Authorization: `Bearer ${key}` }, next: { revalidate: 60 } });
+    if (!response.ok) return fallbackProjects;
+    const projects = (await response.json()) as Project[];
+    return projects.length ? projects : fallbackProjects;
+  } catch { return fallbackProjects; }
+}
