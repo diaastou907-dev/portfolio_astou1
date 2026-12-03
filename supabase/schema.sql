@@ -72,14 +72,56 @@ create table if not exists public.site_settings (
   updated_at timestamptz not null default now()
 );
 
+create table if not exists public.profile (
+  id boolean primary key default true check (id = true),
+  full_name text not null default '',
+  role text not null default '',
+  hero_title text not null default '',
+  hero_description text not null default '',
+  about_title text not null default '',
+  about_description text not null default '',
+  portrait_url text,
+  cv_url text,
+  email text,
+  whatsapp_url text,
+  availability_badge text not null default 'disponible'
+    check (availability_badge in ('en_poste', 'en_stage', 'disponible', 'freelance')),
+  updated_at timestamptz not null default now()
+);
+
+insert into public.profile (id) values (true) on conflict (id) do nothing;
+
+create table if not exists public.skills (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  description text not null default '',
+  category text not null default '',
+  sort_order integer not null default 0,
+  published boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists skills_public_order_idx
+  on public.skills (published, sort_order);
+
 insert into public.site_settings (id) values (true) on conflict (id) do nothing;
 
 alter table public.admin_users enable row level security;
+
+-- Un administrateur peut uniquement lire sa propre ligne. Les écritures
+-- dans cette table restent réservées à l'éditeur SQL / au rôle service.
+drop policy if exists "Admins can read own admin record" on public.admin_users;
+create policy "Admins can read own admin record"
+  on public.admin_users for select to authenticated
+  using (user_id = auth.uid());
 
 alter table public.projects enable row level security;
 alter table public.resources enable row level security;
 alter table public.certifications enable row level security;
 alter table public.site_settings enable row level security;
+alter table public.profile enable row level security;
+alter table public.skills enable row level security;
 
 drop policy if exists "Public can read published projects" on public.projects;
 create policy "Public can read published projects"
@@ -121,6 +163,28 @@ create policy "Public can read site settings"
 drop policy if exists "Admins can manage site settings" on public.site_settings;
 create policy "Admins can manage site settings"
   on public.site_settings for all to authenticated
+  using (exists (select 1 from public.admin_users where user_id = auth.uid()))
+  with check (exists (select 1 from public.admin_users where user_id = auth.uid()));
+
+drop policy if exists "Public can read profile" on public.profile;
+create policy "Public can read profile"
+  on public.profile for select
+  using (true);
+
+drop policy if exists "Admins can manage profile" on public.profile;
+create policy "Admins can manage profile"
+  on public.profile for all to authenticated
+  using (exists (select 1 from public.admin_users where user_id = auth.uid()))
+  with check (exists (select 1 from public.admin_users where user_id = auth.uid()));
+
+drop policy if exists "Public can read published skills" on public.skills;
+create policy "Public can read published skills"
+  on public.skills for select
+  using (published = true);
+
+drop policy if exists "Admins can manage skills" on public.skills;
+create policy "Admins can manage skills"
+  on public.skills for all to authenticated
   using (exists (select 1 from public.admin_users where user_id = auth.uid()))
   with check (exists (select 1 from public.admin_users where user_id = auth.uid()));
 

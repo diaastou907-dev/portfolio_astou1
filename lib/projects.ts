@@ -28,7 +28,7 @@ export const fallbackProjects: Project[] = [
 
 export async function getProjects(): Promise<Project[]> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (!url || !key) return fallbackProjects;
   try {
     const response = await fetch(`${url}/rest/v1/projects?select=*&published=eq.true&order=sort_order.asc`, { headers: { apikey: key, Authorization: `Bearer ${key}` }, next: { revalidate: 60 } });
