@@ -63,10 +63,10 @@ async function requireAdmin() {
 export async function login(formData: FormData) {
   const email = value(formData, 'email').toLowerCase();
   const password = String(formData.get('password') ?? '');
-  if (!email || !password) throw new Error('Email et mot de passe requis');
+  if (!email || !password) redirect('/admin?error=missing');
   const supabase = createSupabaseServerClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) throw new Error('Identifiants invalides');
+  if (error) redirect('/admin?error=invalid');
   revalidatePath('/admin');
   redirect('/admin');
 }
