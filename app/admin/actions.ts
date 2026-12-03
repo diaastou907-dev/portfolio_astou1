@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
+import { cookies } from 'next/headers';
 import { createSupabaseServerClient } from '@/lib/supabase-server';
 
 const projectCategories = ['strategie', 'creation', 'community'] as const;
@@ -72,9 +73,14 @@ export async function login(formData: FormData) {
 
 export async function logout() {
   const supabase = createSupabaseServerClient();
-  await supabase.auth.signOut();
+  const { error } = await supabase.auth.signOut({ scope: 'local' });
+  if (error) throw new Error('La déconnexion n’a pas pu être effectuée');
+  const cookieStore = cookies();
+  for (const cookie of cookieStore.getAll()) {
+    if (cookie.name.startsWith('sb-')) cookieStore.delete(cookie.name);
+  }
   revalidatePath('/admin');
-  redirect('/admin');
+  redirect('/admin?logged_out=1');
 }
 
 export async function saveProfile(formData: FormData) {

@@ -5,6 +5,8 @@ import { deleteCertification, deleteProject, deleteResource, deleteSkill, login,
 type Action = (formData: FormData) => void | Promise<void>;
 const projectFields = [['slug', 'Slug'], ['title', 'Titre'], ['label', 'Badge'], ['client_name', 'Client'], ['image_url', 'Image URL'], ['alt_text', 'Texte alternatif'], ['year', 'Année'], ['sort_order', 'Ordre']] as const;
 
+export const dynamic = 'force-dynamic';
+
 export default async function AdminPage() {
   const supabase = createSupabaseServerClient();
   const { data: { user } } = await supabase.auth.getUser();
