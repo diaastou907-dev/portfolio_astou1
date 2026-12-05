@@ -5,6 +5,10 @@ create table if not exists public.projects (
   slug text unique not null,
   title text not null,
   description text not null default '',
+  title_en text,
+  description_en text,
+  label_en text,
+  alt_text_en text,
   category text not null check (category in ('strategie', 'creation', 'community')),
   label text not null default '',
   image_url text not null default '',
@@ -18,6 +22,11 @@ create table if not exists public.projects (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+alter table public.projects add column if not exists title_en text;
+alter table public.projects add column if not exists description_en text;
+alter table public.projects add column if not exists label_en text;
+alter table public.projects add column if not exists alt_text_en text;
 
 create index if not exists projects_category_idx on public.projects(category);
 create index if not exists projects_published_order_idx on public.projects(published, sort_order);
