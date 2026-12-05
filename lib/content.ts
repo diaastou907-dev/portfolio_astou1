@@ -218,6 +218,17 @@ function localizeSkill(skill: Skill, locale: Locale): Skill {
   return { ...skill, name: skill.name_en || skill.name, description: skill.description_en || skill.description };
 }
 
+function mergeSkillDefaults(skill: Skill): Skill {
+  const fallback = defaultSkills.find((item) => item.name === skill.name);
+  if (!fallback) return skill;
+  return {
+    ...fallback,
+    ...skill,
+    name_en: skill.name_en || fallback.name_en,
+    description_en: skill.description_en || fallback.description_en
+  };
+}
+
 function localizeProfile(profile: Profile, locale: Locale): Profile {
   if (locale === 'fr') return profile;
   return {
@@ -248,7 +259,7 @@ export async function getPublishedSkills(locale: Locale = 'fr'): Promise<Skill[]
     const supabase = createSupabaseServerClient();
     const { data, error } = await supabase.from('skills').select('*').eq('published', true).order('sort_order', { ascending: true });
     if (error || !data?.length) return defaultSkills.map((skill) => localizeSkill(skill, locale));
-    return (data as Skill[]).map((skill) => localizeSkill(skill, locale));
+    return (data as Skill[]).map((skill) => localizeSkill(mergeSkillDefaults(skill), locale));
   } catch {
     return defaultSkills.map((skill) => localizeSkill(skill, locale));
   }
