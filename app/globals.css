@@ -27,4 +27,11 @@ body { margin:0; background:var(--paper); color:var(--ink); font-family:'DM Sans
 .modal-card { position:relative; width:min(680px,100%); max-height:90vh; overflow:auto; border-radius:22px; background:#fff; padding:30px; }
 .close-button { position:absolute; right:18px; top:15px; width:34px; height:34px; border-radius:50%; background:var(--soft); font-size:1.2rem; }
 .meta-chip { border-radius:999px; background:var(--soft); padding:8px 12px; font-size:.8rem; }
+.skip-link { position:fixed; left:16px; top:16px; z-index:100; transform:translateY(-160%); border-radius:999px; background:var(--ink); color:#fff; padding:10px 16px; font-weight:700; }
+.skip-link:focus-visible { transform:translateY(0); }
+.mobile-menu-button { position:fixed; right:20px; top:86px; z-index:40; display:flex; height:42px; width:42px; align-items:center; justify-content:center; border:1px solid var(--line); border-radius:999px; background:var(--paper); font-size:1.25rem; }
+.mobile-navigation { position:fixed; left:16px; right:16px; top:140px; z-index:35; border:1px solid var(--line); border-radius:18px; background:rgba(255,255,255,.96); padding:20px; box-shadow:0 18px 50px rgba(17,17,17,.12); }
+.mobile-navigation a { display:block; padding:8px 0; font-weight:700; }
+.mobile-navigation a:focus-visible,.mobile-menu-button:focus-visible,.button:focus-visible,a:focus-visible,button:focus-visible { outline:3px solid var(--gold); outline-offset:3px; }
+.modal-card { overscroll-behavior:contain; }
 @media (prefers-reduced-motion: reduce) { *,*::before,*::after { scroll-behavior:auto!important; transition-duration:.01ms!important; animation-duration:.01ms!important; } }

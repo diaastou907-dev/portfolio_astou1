@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Project, ProjectCategory } from '@/lib/projects';
 
@@ -73,7 +74,11 @@ export function ProjectGallery({ projects }: { projects: Project[] }) {
               <p className="mt-3 min-h-14 text-muted">{project.description}</p>
               <div className="mt-5 flex items-center justify-between gap-4 text-sm text-muted">
                 <span>{project.client_name ?? 'Projet personnel'} · {project.year ?? '—'}</span>
-                <button
+                <div className="flex items-center gap-3">
+                  <Link href={`/projects/${project.slug}`} className="font-semibold text-ink underline underline-offset-4">
+                    Fiche complète ↗
+                  </Link>
+                  <button
                   type="button"
                   onClick={(event) => {
                     triggerRef.current = event.currentTarget;
@@ -83,7 +88,8 @@ export function ProjectGallery({ projects }: { projects: Project[] }) {
                   aria-label={`Voir le détail du projet ${project.title}`}
                 >
                   Voir le détail ↗
-                </button>
+                  </button>
+                </div>
               </div>
             </div>
           </article>
