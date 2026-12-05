@@ -72,6 +72,8 @@ export type Skill = {
   id: string;
   name: string;
   description: string;
+  name_en: string | null;
+  description_en: string | null;
   category: string;
   sort_order: number;
   published: boolean;
@@ -168,7 +170,29 @@ export const defaultSkills: Skill[] = [
   { id: 'skill-6', name: 'Audiovisuel et montage vidéo', description: 'Produire et monter des contenus audiovisuels pour le digital.', category: 'Création', sort_order: 6, published: true },
   { id: 'skill-7', name: 'Outils collaboratifs', description: 'Coordonner le travail avec les outils collaboratifs.', category: 'Organisation', sort_order: 7, published: true },
   { id: 'skill-8', name: 'Conception UI/UX', description: 'Structurer des interfaces claires centrées sur l’utilisateur.', category: 'Design', sort_order: 8, published: true }
-];
+].map((skill) => ({
+  ...skill,
+  name_en: ({
+    'skill-1': 'Community management',
+    'skill-2': 'Digital communication strategy',
+    'skill-3': 'Graphic design',
+    'skill-4': 'Digital marketing',
+    'skill-5': 'Project management',
+    'skill-6': 'Audiovisual production and video editing',
+    'skill-7': 'Collaboration tools',
+    'skill-8': 'UI/UX design'
+  } as Record<string, string>)[skill.id] ?? null,
+  description_en: ({
+    'skill-1': 'Community engagement, publishing and moderation.',
+    'skill-2': 'Plan a consistent digital presence focused on clear objectives.',
+    'skill-3': 'Create visuals adapted to digital channels.',
+    'skill-4': 'Deploy digital actions to increase visibility and engagement.',
+    'skill-5': 'Organize project stages, resources and deliverable tracking.',
+    'skill-6': 'Produce and edit audiovisual content for digital platforms.',
+    'skill-7': 'Coordinate teamwork with collaborative tools.',
+    'skill-8': 'Structure clear, user-centered interfaces.'
+  } as Record<string, string>)[skill.id] ?? null
+}));
 
 export const defaultInterests: Interest[] = [
   { id: 'interest-1', name: 'Création visuelle', description: 'Explorer les idées par l’image et la direction artistique.', sort_order: 1, published: true },
@@ -188,6 +212,11 @@ export const defaultExperiences: Experience[] = [
 ];
 
 export type Locale = 'fr' | 'en';
+
+function localizeSkill(skill: Skill, locale: Locale): Skill {
+  if (locale === 'fr') return skill;
+  return { ...skill, name: skill.name_en || skill.name, description: skill.description_en || skill.description };
+}
 
 function localizeProfile(profile: Profile, locale: Locale): Profile {
   if (locale === 'fr') return profile;
@@ -214,14 +243,14 @@ export async function getProfile(locale: Locale = 'fr'): Promise<Profile> {
   }
 }
 
-export async function getPublishedSkills(): Promise<Skill[]> {
+export async function getPublishedSkills(locale: Locale = 'fr'): Promise<Skill[]> {
   try {
     const supabase = createSupabaseServerClient();
     const { data, error } = await supabase.from('skills').select('*').eq('published', true).order('sort_order', { ascending: true });
-    if (error || !data?.length) return defaultSkills;
-    return data as Skill[];
+    if (error || !data?.length) return defaultSkills.map((skill) => localizeSkill(skill, locale));
+    return (data as Skill[]).map((skill) => localizeSkill(skill, locale));
   } catch {
-    return defaultSkills;
+    return defaultSkills.map((skill) => localizeSkill(skill, locale));
   }
 }
 

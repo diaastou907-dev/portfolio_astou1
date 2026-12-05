@@ -175,12 +175,19 @@ export async function saveSkill(formData: FormData) {
   const name = value(formData, 'name');
   const description = value(formData, 'description');
   const category = value(formData, 'category');
+  const englishSkillFields = formData.has('name_en') ? {
+    name_en: value(formData, 'name_en'),
+    description_en: value(formData, 'description_en')
+  } : {};
+  if (Object.values(englishSkillFields).some((field) => field.length > 300)) throw new Error('La traduction anglaise doit rester inférieure à 300 caractères');
   if (!name || name.length > 120) throw new Error('Le nom de la compétence est requis et doit rester inférieur à 120 caractères');
   if (description.length > 300) throw new Error('La description doit rester inférieure à 300 caractères');
   if (category.length > 80) throw new Error('La catégorie doit rester inférieure à 80 caractères');
   const payload = {
     name,
     description,
+    name_en: formData.has('name_en') ? value(formData, 'name_en') || null : null,
+    description_en: formData.has('description_en') ? value(formData, 'description_en') || null : null,
     category,
     sort_order: optionalInteger(formData, 'sort_order'),
     published: formData.get('published') === 'on',

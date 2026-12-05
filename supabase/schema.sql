@@ -165,12 +165,17 @@ create table if not exists public.skills (
   id uuid primary key default gen_random_uuid(),
   name text not null,
   description text not null default '',
+  name_en text,
+  description_en text,
   category text not null default '',
   sort_order integer not null default 0,
   published boolean not null default true,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+alter table public.skills add column if not exists name_en text;
+alter table public.skills add column if not exists description_en text;
 
 create index if not exists skills_public_order_idx
   on public.skills (published, sort_order);
